@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Ulang Tahun!</title>
+    <style>
+        /* Reset dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to bottom, #1a2a6c, #b21f1f, #fdbb2d);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- STYLE UNTUK SALJU --- */
+        #snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9990; /* Di bawah Ending Screen */
+            display: none;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            background-color: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            filter: blur(1px);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        /* --- STYLE UNTUK ENDING SCREEN (CINEMATIC) --- */
+        #end-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); /* Latar gelap transparan */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0; /* Mulai tidak terlihat */
+            visibility: hidden;
+            transition: opacity 3s ease-in, visibility 3s; /* Efek fade in lambat */
+            z-index: 10000; /* Paling atas */
+            color: white;
+            text-align: center;
+            pointer-events: none; /* Agar klik tembus ke buku saat belum muncul */
+        }
+
+        #end-screen h1 {
+            font-family: 'Georgia', serif; /* Font serif agar kesan klasik/film */
+            font-size: 3rem;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        #end-screen p {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: #ddd;
+        }
+
+        /* --- STYLE BUKU --- */
+        .book {
+            position: relative;
+            width: 350px;
+            height: 500px;
+            perspective: 1500px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left;
+            transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-radius: 0 10px 10px 0;
+            background-color: white;
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .front {
+            background-color: #fff;
+            z-index: 2;
+        }
+        
+        .front img {
+            width: 90%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 3px solid #ff80ab;
+        }
+
+        .front h2 {
+            color: #d81b60;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .front p {
+            color: #555;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .back {
+            background-color: #ffe0b2;
+            transform: rotateY(180deg);
+            z-index: 1;
+            border-radius: 10px 0 0 10px;
+            border-right: none;
+            border-left: 1px solid #ddd;
+        }
+
+        .flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .hint {
+            position: absolute;
+            bottom: -40px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 0.9rem;
+            animation: bounce 2s infinite;
+            text-shadow: 1px 1px 2px black;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-5px);}
+            60% {transform: translateY(-3px);}
+        }
+
+        /* Cover Styles */
+        #page1 .front {
+            background: linear-gradient(135deg, #ff80ab 0%, #ff4081 100%);
+            color: white;
+        }
+        #page1 .front h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        #page1 .front img {
+            border: 5px solid white;
+        }
+        #page1 .front p {
+            color: #ffeef4;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="snow-container"></div>
+
+    <div id="end-screen">
+        <h1>Happy Birthday Misha</h1>
+        <p>Semoga Apa yang Misha Mimpikan Segera Terwujud</p>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://files.catbox.moe/4zkss2.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="book" id="book">
+        
+        <div class="page" id="p1">
+            <div class="front">
+                <h1>Happy Birthday!</h1>
+                <img src="https://i.postimg.cc/FR3bHSr9/3ac6fb15fa8224dcc3a47c98635190c2.jpg" alt="Cover">
+                <p>Klik untuk membuka buku</p>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <div class="page" id="p2">
+            <div class="front">
+                <h2>Semoga Panjang Umur</h2>
+                <img src="https://i.postimg.cc/PJHWpqJH/IMG_20191217_WA0068.jpg" alt="Page 2">
+                <p>Selamat ulang tahun ke-11, Misha sayang. Meski Papa jauh, doa dan cinta Papa selalu menemani setiap langkahmu..</p>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <div class="page" id="p3">
+            <div class="front">
+                <h2>Sehat Selalu</h2>
+                <img src="https://i.postimg.cc/PJHWpqJG/IMG_20191218_WA0027.jpg" alt="Page 3">
+                <p>“Hari ini Misha bertambah besar. Papa bangga pada putri kecil Papa yang kuat, ceria, dan penuh kebaikan.</p>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <div class="page" id="p4">
+            <div class="front">
+                <h2>Tetaplah Kuat</h2>
+                <img src="https://i.postimg.cc/C1kCx8hw/IMG_20190305_WA0003.jpg" alt="Page 4">
+                <p>Jarak mungkin memisahkan kita, tapi hati Papa selalu dekat dengan Misha, setiap hari</p>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <div class="page" id="p5">
+            <div class="front">
+                <h2>Tetaplah Bahagia!</h2>
+                <img src="https://i.postimg.cc/fysctbyN/IMG_20191218_WA0029.jpg" alt="Page 5">
+                <p>Teruslah bermimpi setinggi langit, Misha. Papa akan selalu mendukungmu, di mana pun Papa berada. <br><br> ❤️❤️❤️</p>
+            </div>
+            <div class="back"></div>
+        </div>
+        
+         <div class="page" id="p6">
+            <div class="front">
+                <h2>Jadilah anak Sholehah!</h2>
+                <img src="https://i.postimg.cc/x8QvJd8D/IMG_20191217_WA0038.jpg" alt="Page 5">
+                <p>Semoga ulang tahun ini membawa kebahagiaan dan senyum indahmu. Papa rindu dan sangat menyanyangimu <br><br> ❤️❤️❤️</p>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <div class="hint">Klik buku untuk membalik halaman</div>
+    </div>
+
+    <script>
+        const pages = document.querySelectorAll('.page');
+        const totalPages = pages.length;
+        const audio = document.getElementById('bgMusic');
+        const snowContainer = document.getElementById('snow-container');
+        const endScreen = document.getElementById('end-screen');
+        let celebrationStarted = false;
+
+        // Set z-index
+        pages.forEach((page, index) => {
+            page.style.zIndex = totalPages - index;
+        });
+
+        function startCelebration() {
+            if (!celebrationStarted) {
+                audio.play().catch(e => console.log("Audio perlu interaksi"));
+                audio.volume = 0.6;
+                snowContainer.style.display = 'block';
+                setInterval(createSnowflake, 300);
+                celebrationStarted = true;
+            }
+        }
+
+        function createSnowflake() {
+            const flake = document.createElement('div');
+            flake.classList.add('snowflake');
+            flake.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 10 + 5 + 'px';
+            flake.style.width = size;
+            flake.style.height = size;
+            flake.style.animationDuration = Math.random() * 5 + 5 + 's';
+            snowContainer.appendChild(flake);
+            setTimeout(() => { flake.remove(); }, 10000);
+        }
+
+        // Logic Flip Halaman & Ending Screen
+        pages.forEach((page, index) => {
+            page.addEventListener('click', function() {
+                startCelebration();
+
+                if (this.classList.contains('flipped')) {
+                    // Jika menutup halaman (mundur)
+                    this.classList.remove('flipped');
+                    
+                    // Jika halaman terakhir ditutup, sembunyikan end-screen
+                    if (index === totalPages - 1) {
+                        endScreen.style.opacity = 0;
+                        endScreen.style.visibility = 'hidden';
+                    }
+
+                } else {
+                    // Jika membuka halaman (maju)
+                    this.classList.add('flipped');
+
+                    // Jika ini halaman terakhir (index 4 dari 0-4), tampilkan end-screen
+                    if (index === totalPages - 1) {
+                        setTimeout(() => {
+                            endScreen.style.visibility = 'visible';
+                            endScreen.style.opacity = 1;
+                        }, 1000); // Delay 1 detik agar animasi buku selesai dulu
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
